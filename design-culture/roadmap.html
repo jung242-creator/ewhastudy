@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2조 디자인문화론 로드맵</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* Layout: 날짜 레일(왼쪽) + 단계 블록(오른쪽)의 세로 타임라인, 옆에 기말 보고서 체크 패널 */
+:root{
+  --bg:#F4F6F4; --surface:#FFFFFF; --fg:#1C2420; --muted:#5E6B65; --line:#D5DDD8;
+  --accent:#2C6B5C; --accent-soft:#E1EEE9; --due:#B4532A; --due-soft:#F6E6DE;
+  --display:"Gowun Batang", "Nanum Myeongjo", serif;
+  --body:"IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141A17; --surface:#1C2420; --fg:#E6ECE8; --muted:#9AA8A1; --line:#2F3A35;
+  --accent:#7CC2AE; --accent-soft:#1F3730; --due:#E58C63; --due-soft:#3A2419; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141A17; --surface:#1C2420; --fg:#E6ECE8; --muted:#9AA8A1; --line:#2F3A35;
+  --accent:#7CC2AE; --accent-soft:#1F3730; --due:#E58C63; --due-soft:#3A2419; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding-block:40px 64px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+header{display:grid;gap:10px;margin-bottom:28px}
+.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:500}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,4.4vw,40px);line-height:1.25;margin:0;text-wrap:balance}
+.lede{color:var(--muted);max-width:62ch;margin:0}
+.keynote{display:grid;gap:6px;background:var(--accent-soft);border-radius:10px;padding:16px 18px;margin-bottom:36px;max-width:820px}
+.keynote b{color:var(--accent)}
+.keynote p{margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.timeline{display:grid;gap:0}
+.phase{display:grid;grid-template-columns:92px minmax(0,1fr);gap:20px;position:relative}
+.rail{position:relative;padding-top:4px;font-variant-numeric:tabular-nums}
+.rail .d{font-weight:600;font-size:14px}
+.rail .w{font-size:12px;color:var(--muted)}
+.phase::before{content:"";position:absolute;left:104px;top:10px;bottom:0;width:1px;background:var(--line)}
+.phase:last-child::before{display:none}
+.dot{position:absolute;left:99px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--surface);border:2px solid var(--muted)}
+.phase.now .dot{background:var(--accent);border-color:var(--accent)}
+.phase.due .dot{background:var(--due);border-color:var(--due)}
+.body{padding:0 0 34px 12px;display:grid;gap:10px;min-width:0}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--fg);width:max-content}
+.phase.now .tag{background:var(--accent);color:var(--bg)}
+.phase.due .tag{background:var(--due);color:var(--bg)}
+h2{font-family:var(--display);font-size:21px;margin:0;line-height:1.35}
+.cls{font-size:13px;color:var(--muted);margin:0}
+ul{margin:0;padding-left:1.1em;display:grid;gap:4px}
+li::marker{color:var(--muted)}
+.out{font-size:13.5px;border-top:1px dashed var(--line);padding-top:8px;color:var(--muted)}
+.out b{color:var(--fg);font-weight:600}
+.checklist{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.checklist h3{font-size:13px;margin:0 0 6px;color:var(--due)}
+.side{display:grid;gap:22px;position:sticky;top:calc(env(safe-area-inset-top, 0px) + 16px)}
+@media (max-width:860px){.side{position:static}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel h3{font-family:var(--display);font-size:17px;margin:0 0 4px}
+.panel .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.map{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.map li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:13.5px;align-items:baseline}
+.map .p{font-size:11.5px;color:var(--accent);font-weight:600;white-space:nowrap}
+.fb{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:13.5px}
+.fb li{padding-left:14px;position:relative}
+.fb li::before{content:"";position:absolute;left:0;top:.65em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.dates{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:13.5px;font-variant-numeric:tabular-nums}
+.dates li{display:flex;justify-content:space-between;gap:10px}
+.dates .k{color:var(--due);font-weight:600}
+@media (max-width:480px){
+  .phase{grid-template-columns:64px minmax(0,1fr);gap:14px}
+  .phase::before{left:72px}.dot{left:67px}
+  .body{padding-left:8px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">디자인문화론 2026-2 · 2조 김우정 / 김민정 / 박주미 / 이희진</span>
+    <h1>예비 주제 발표 이후, 최종 발표까지</h1>
+    <p class="lede">10.20 예비 주제 발표 피드백을 반영해, 3차 크리틱(11.24)과 최종 발표(12.8)까지 주차별로 할 일을 정리했어요.</p>
+  </header>
+
+  <div class="keynote">
+    <p><b>가장 큰 갈림길</b> 기말 보고서는 “팀이 하나의 한국 디자인 감각을 선택”하는 구조예요. 지금은 상위 키워드가 여백·자연스러움·어울림(+느림/시간)으로 여러 개라서, <b>11.3까지 감각 하나로 좁혀야</b> 3차 발표에서 “최종 감각 키워드 정의”를 낼 수 있어요.</p>
+    <p class="note">나머지 키워드는 버리지 않고, 확정한 감각의 판단 기준이나 하위 요소로 흡수할 수 있어요.</p>
+  </div>
+
+  <div class="grid">
+    <div class="timeline">
+
+      <section class="phase now">
+        <div class="rail"><div class="d">10.21–10.27</div><div class="w">8~9주차</div></div>
+        <span class="dot"></span>
+        <div class="body">
+          <span class="tag">지금 · 1단계</span>
+          <h2>하위 키워드 뽑고 정의 초안 쓰기</h2>
+          <p class="cls">10.27 수업: 문화권별 디자인 감각 비교 II</p>
+          <ul>
+            <li>아이데이션 보드 포스트잇 형식 통일 (하위 키워드 / 어디서 / 느낀 것)</li>
+            <li>층위 점검: 상위는 “산사는 ___의 감각으로 만들어진 공간이다”, 하위는 “산사에서 사람은 ___한다”</li>
+            <li>두 칸에 흩어진 ‘느림·시간’ 포스트잇을 빈 칸에 모으기</li>
+            <li>스탬프 투표로 칸별 하위 키워드 1~2개 고르기</li>
+            <li>상위 키워드마다 정의 문장과 “아닌 것” 한 줄 쓰기</li>
+          </ul>
+          <div class="out"><b>결과물</b> 키워드별 정의 초안 + 투표로 고른 하위 키워드</div>
+        </div>
+      </section>
+
+      <section class="phase">
+        <div class="rail"><div class="d">10.28–11.3</div><div class="w">10주차</div></div>
+        <span class="dot"></span>
+        <div class="body">
+          <span class="tag">2단계</span>
+          <h2>감각 하나로 확정하고 사례 다시 맞추기</h2>
+          <p class="cls">11.3 수업: 오래된 것에서 찾은 디자인 감각</p>
+          <ul>
+            <li>정의 초안을 나란히 놓고 감각 하나 확정</li>
+            <li>네 칸 정의 완성: 정의 문장 · 판단 기준 2~4개 · 아닌 것 · UX 번역</li>
+            <li>매칭표 만들기: 판단 기준 × 사례, 기준 2개 이상을 근거로 충족한 사례만 남기기</li>
+            <li>사례 다시 고르기: 전통(산사) · 생활문화 · 현대 사례 각 1~2개</li>
+            <li>창덕궁을 유지할지, 보조 사례로 내릴지 결정</li>
+          </ul>
+          <div class="out"><b>결과물</b> 최종 감각 키워드 + 네 칸 정의 + 사례 매칭표</div>
+        </div>
+      </section>
+
+      <section class="phase">
+        <div class="rail"><div class="d">11.4–11.17</div><div class="w">11~12주차</div></div>
+        <span class="dot"></span>
+        <div class="body">
+          <span class="tag">3단계</span>
+          <h2>사례 분석과 공통 경험 구조 찾기</h2>
+          <p class="cls">11.10 수업: 한국 디자인의 정체성 · 11.17 수업: K-culture와 경험 시스템</p>
+          <ul>
+            <li>전통·생활문화 사례 분석: 형태 → 기능 → 의미 → 직접 느낀 경험</li>
+            <li>현대 사례도 같은 판단 기준으로 분석</li>
+            <li>전통과 현대에서 공통으로 보이는 경험 구조 정리</li>
+            <li>팀의 UX 시사점 2~3개 도출</li>
+            <li>개인별 UX 적용 방향 정하기: 4명이 서로 겹치지 않는 서비스 영역으로</li>
+          </ul>
+          <div class="out"><b>결과물</b> 사례 분석 초안 + UX 시사점 + 개인 주제 4개</div>
+        </div>
+      </section>
+
+      <section class="phase due">
+        <div class="rail"><div class="d">11.18–11.24</div><div class="w">13주차</div></div>
+        <span class="dot"></span>
+        <div class="body">
+          <span class="tag">11.24 · 3차 발표</span>
+          <h2>진행과정 크리틱 발표 준비</h2>
+          <p class="cls">11.18 2차 Reflection Paper 제출 (개인)</p>
+          <div class="checklist">
+            <h3>계획서에 적힌 3차 발표 포함 내용</h3>
+            <ul>
+              <li>팀별 최종 감각 키워드 정의</li>
+              <li>전통 사례 분석</li>
+              <li>현대 사례 분석</li>
+              <li>팀이 도출한 UX적 시사점</li>
+              <li>개인별 적용 방향</li>
+            </ul>
+          </div>
+          <div class="out"><b>결과물</b> 3차 발표 자료 + 발표 리허설</div>
+        </div>
+      </section>
+
+      <section class="phase due">
+        <div class="rail"><div class="d">11.25–12.8</div><div class="w">14~15주차</div></div>
+        <span class="dot"></span>
+        <div class="body">
+          <span class="tag">12.8 · 최종 발표</span>
+          <h2>개인 UX 해석과 보고서 완성</h2>
+          <p class="cls">12.1 수업: 문화는 어떻게 사용자 경험을 바꾸는가 · 12.9 3차 Reflection Paper 제출 (개인)</p>
+          <ul>
+            <li>크리틱 피드백 반영</li>
+            <li>개인별 UX 해석: 사용자 상황 · 문제 또는 경험 기회 · 서비스 시나리오 1개 · 핵심 화면 또는 경험 장면 3개 · 감각과의 연결 설명</li>
+            <li>팀 리서치 6항목과 개인 해석을 보고서 하나로 통합</li>
+            <li>최종 발표 자료 제작과 리허설</li>
+          </ul>
+          <div class="out"><b>결과물</b> 〈한국 디자인 감각의 현대 UX 해석 보고서〉 + 최종 발표</div>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="side">
+      <div class="panel">
+        <h3>보고서 팀 리서치 6항목</h3>
+        <p class="sub">강의계획서 기준, 어느 단계에서 채우는지</p>
+        <ul class="map">
+          <li><span>1. 팀이 선택한 감각</span><span class="p">2단계</span></li>
+          <li><span>2. 그 감각의 의미 정의</span><span class="p">1–2단계</span></li>
+          <li><span>3. 전통·생활문화 사례 분석</span><span class="p">3단계</span></li>
+          <li><span>4. 현대 사례 분석</span><span class="p">3단계</span></li>
+          <li><span>5. 공통 경험 구조</span><span class="p">3단계</span></li>
+          <li><span>6. 현대 UX 시사점</span><span class="p">3단계</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h3>예비 발표 피드백</h3>
+        <p class="sub">단계마다 다시 확인할 것</p>
+        <ul class="fb">
+          <li>책 속 설명이 아니라 직접 UX적으로 느낀 경험에서 출발하기</li>
+          <li>감각 키워드를 우리 말로 정의하기</li>
+          <li>단어의 층위를 맞추기 (상위는 감각, 하위는 경험)</li>
+          <li>표면적 해석에서 한 단계 더 깊이: 마당은 비어 있는 곳이 아니라 가변적이고 기운이 찬 곳, 천왕문은 수호</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h3>주요 날짜</h3>
+        <ul class="dates">
+          <li><span>11.3</span><span>감각 하나 확정 (팀 목표)</span></li>
+          <li><span>11.18</span><span>2차 Reflection</span></li>
+          <li><span class="k">11.24</span><span>3차 크리틱 발표</span></li>
+          <li><span class="k">12.8</span><span>최종 발표</span></li>
+          <li><span>12.9</span><span>3차 Reflection</span></li>
+        </ul>
+        <p class="note" style="margin-top:10px">보고서 제출일은 계획서에 없어서 교수님께 확인이 필요해요. 과제가 1주일 늦어질 때마다 50% 감점이에요.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+</body>
+</html>
