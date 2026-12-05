@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>팜블록 원격 관수 시연</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE: 전시장 시연용 — 실제 앱처럼 보이고, 누르면 그대로 동작한다
+   IDEA: 팜블록 앱 그 자체 (Figma '원격 관수' 1~5 화면을 코드로 옮김)
+   PICTURE: 402×874 앱 화면. 넓은 화면에선 폰 베젤 안, 폰에선 화면을 꽉 채움
+   COLOUR/TYPE: 팀 가이드 토큰(#3A3D4D·#F6F7F9·#ECF2F6·#2D2D2D, 포인트 그린/블루/옐로) · Pretendard
+   LAYOUT: 무대 가운데 폰 하나, 아래 '처음부터' 버튼 */
+:root{--t1:#3A3D4D;--t2:#5D6270;--t3:#727272;--bg:#F6F7F9;--fill:#ECF2F6;--line:#DCDCDC;--dark:#2D2D2D;--g:#81AF1E;--gt:#ECFFD5;--b:#62B7FF;--bt:#D8EDFF;--y:#B58100;--yt:#FFF6D6;--r:#FF615A;--rt:#FFE0DE;
+--card:0 12px 32px rgba(0,0,0,.08);--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#141a14;font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif;color:var(--t1);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 30%,#26301f 0%,#141a14 70%)}
+#wrap{position:relative;width:402px;height:874px;transform-origin:center center;flex:none}
+#wrap.bezel{border-radius:62px;box-shadow:0 0 0 12px #1c1c1e,0 0 0 13px #3a3a3c,0 40px 80px rgba(0,0,0,.55)}
+#app{position:absolute;inset:0;overflow:hidden;overflow:clip;background:var(--bg);border-radius:inherit;user-select:none;-webkit-user-select:none}
+#reset{position:fixed;left:calc(50% - 70px);bottom:18px;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.1);color:#dfe6d8;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.16);display:none}
+#reset:focus-visible{outline:2px solid #afdd4d;outline-offset:2px}
+.guide{position:relative}
+.guide::after{content:"";position:absolute;inset:-5px;border-radius:inherit;border:3px solid #81AF1E;pointer-events:none;animation:ring 1.4s ease-out infinite}
+.guide::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:glow 1.4s ease-in-out infinite}
+@keyframes ring{0%{opacity:.9;transform:scale(.98)}70%,100%{opacity:0;transform:scale(1.06)}}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(129,175,30,.18)}}
+#noti.guide{position:absolute}
+.btn,.warn{position:relative}
+#guideBtn{position:fixed;left:calc(50% + 80px);bottom:18px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.1);color:#dfe6d8;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.16);display:none}
+#guideBtn[aria-pressed=false]{opacity:.6}
+.screen{position:absolute;inset:0;overflow:hidden;overflow:clip;opacity:0;pointer-events:none;transition:opacity .3s ease-out}
+.screen.on{opacity:1;pointer-events:auto}
+.press{transition:transform .12s var(--ease),filter .12s}
+.press:active{transform:scale(.97);filter:brightness(.96)}
+/* status bar */
+.sb{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 32px 0 56px;z-index:30;color:#1E2124}
+.sb b{font:600 16px/1 -apple-system,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.2px}
+.sb svg{width:70px;height:12px}
+.hi{position:absolute;left:50%;bottom:8px;width:144px;height:5px;border-radius:9px;background:#000;transform:translateX(-50%);z-index:40}
+/* common bits */
+.chip{display:inline-flex;align-items:center;height:19px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.btn{height:51px;border-radius:16px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.btn.p{background:var(--dark);color:#fff}
+.btn.s{background:#fff;box-shadow:inset 0 0 0 1px var(--line);color:var(--t1)}
+.card{background:#fff;border-radius:24px;box-shadow:var(--card)}
+.hdr{position:absolute;top:56px;left:0;right:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:20}
+.hdr h1{font-size:20px;font-weight:700;position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+.ico{width:40px;height:40px;display:grid;place-items:center;border-radius:12px}
+.ico svg{width:40px;height:40px}
+</style>
+
+<div id="stage">
+<div id="wrap">
+<div id="app">
+
+<!-- ========== 1. 잠금화면 알림 ========== -->
+<style>
+#s-lock{background:#2f3a2c}
+#s-lock .bgimg{position:absolute;top:0;left:-527px;width:1455px;height:874px;background:url(assets/lock.webp) center/cover;filter:blur(8px);transform:scale(1.02)}
+#s-lock .dim{position:absolute;inset:0;background:rgba(29,42,26,.5)}
+#s-lock .sb{color:#fff}
+.clock{position:absolute;top:96px;left:0;right:0;text-align:center;color:#fff}
+.clock p{font-size:16px;font-weight:500;opacity:.95}
+.clock strong{display:block;font-size:72px;font-weight:700;line-height:86px;letter-spacing:-1px}
+.noti{position:absolute;left:8px;right:8px;top:317px;height:67px;border-radius:24px;display:flex;align-items:center;gap:10px;padding:14px;text-align:left;color:#fff;
+background:rgba(255,255,255,.13);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 10px 30px rgba(0,0,0,.18);
+transform:translateY(-32px) scale(.96);opacity:0;transition:transform .55s var(--ease),opacity .4s}
+#s-lock.on .noti.show{transform:none;opacity:1}
+.noti .appic{width:22px;height:22px;flex:none;border-radius:5px;overflow:hidden}
+.noti .tx{flex:1;min-width:0}
+.noti .tx b{display:block;font-size:15px;font-weight:600;line-height:18px}
+.noti .tx span{display:block;font-size:15px;line-height:18px;margin-top:4px;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.noti em{font-style:normal;font-size:15px;opacity:.55;align-self:flex-start}
+.hint{position:absolute;left:0;right:0;top:400px;text-align:center;font-size:13px;color:rgba(255,255,255,.55);opacity:0;transition:opacity .6s .8s}
+#s-lock.on .noti.show~.hint{opacity:1}
+#s-lock .hi{background:#fff}
+</style>
+<section class="screen" id="s-lock">
+  <div class="bgimg"></div><div class="dim"></div>
+  <div class="sb"><b>9:41</b><svg viewBox="0 0 70 13"><use href="#lv"/></svg></div>
+  <div class="clock"><p>11월 28일 토요일</p><strong>12:00</strong></div>
+  <button class="noti press" id="noti" aria-label="알림 열기">
+    <span class="appic"><svg viewBox="0 0 22 22"><use href="#appic"/></svg></span>
+    <span class="tx"><b>A-12 토마토 흙이 말랐어요</b><span>흙 수분 18% · 물 3분 주기를 추천해요</span></span>
+    <em>지금</em>
+  </button>
+  <p class="hint">알림을 눌러 보세요</p>
+  <div class="hi"></div>
+</section>
+
+<!-- ========== 2. 홈 메인 ========== -->
+<style>
+#s-home .top{position:absolute;left:0;right:0;top:0;height:116px;z-index:20;transition:background .25s,box-shadow .25s}
+#s-home .top.solid{background:rgba(246,247,249,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 1px 0 rgba(0,0,0,.04)}
+#s-home .hdr .logo{position:absolute;left:131px;top:16px;width:141px;height:28px}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.cv{position:relative;height:1761px}
+.cv>*{position:absolute}
+.hero{left:-45px;top:139px;width:501px;height:301px;background:url(assets/hero.webp) center/contain no-repeat}
+.zone{left:150px;top:262px;width:120px;height:64px;border-radius:50%;background:rgba(255,194,26,.6);filter:blur(18px);animation:breathe 2.4s ease-in-out infinite}
+.zone.ok{background:rgba(129,175,30,.5)}
+.zone.water{background:rgba(98,183,255,.55)}
+@keyframes breathe{50%{opacity:.55;transform:scale(1.08)}}
+.zchip{left:50%;top:238px;transform:translateX(-50%);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.col{left:20px;top:406px;width:363px;display:flex;flex-direction:column;gap:16px}
+.warn{height:79px;border-radius:20px;background:#fff;box-shadow:0 6px 15px rgba(0,0,0,.08);display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left;width:100%}
+.warn .wi{width:36px;height:36px;border-radius:11px;background:var(--yt);display:grid;place-items:center;flex:none}
+.warn .wt{flex:1}
+.warn .wt b{display:block;font-size:16px;color:#141618;line-height:19px}
+.warn .wt span{display:block;font-size:12px;color:#818181;margin-top:6px}
+.warn.ok .wi{background:var(--gt)}
+.warn.ok #hChev{display:none}
+.warn{transition:opacity .25s,transform .25s,height .3s var(--ease),margin .3s var(--ease)}
+.warn.gone{opacity:0;transform:scale(.96);height:0;margin-bottom:-16px;pointer-events:none;overflow:hidden}
+.growth{padding:24px;display:flex;flex-direction:column;gap:24px}
+.gh{display:flex;justify-content:space-between;align-items:flex-start}
+.gh h3{font-size:20px;font-weight:700;line-height:24px}
+.gh p{font-size:16px;font-weight:500;color:rgba(64,64,64,.85);margin-top:10px}
+.tog{height:32px;border-radius:99px;background:var(--dark);display:flex;align-items:center;gap:4px;padding:2px 8px 2px 4px;color:#ebeef4;font-size:12px;font-weight:500}
+.tog i{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.stages{position:relative;height:74px}
+.stages .ln{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.stages .lb{position:absolute;top:46px;width:52px;text-align:center;font-size:12px;color:var(--t3)}
+.tomato{position:absolute;left:182px;top:2px;width:29px;height:28px;border-radius:12px;background:#e33a3a}
+.tomato::before{content:"";position:absolute;left:-1px;top:-6px;width:18px;height:10px;background:radial-gradient(circle at 50% 100%,#2d9c00 2px,transparent 3px),linear-gradient(#2d9c00,#2d9c00) 50% 0/2px 10px no-repeat}
+.now{position:absolute;left:194px;top:6px;height:22px;padding:0 7px;border-radius:99px;background:rgba(186,186,186,.22);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);font-size:12px;font-weight:500;color:#484848;display:flex;align-items:center}
+.stats{display:flex;gap:12px}
+.stats .card{flex:1;height:100px;padding:24px}
+.stats b{display:block;font-size:25px;font-weight:700;line-height:30px}
+.stats .lab{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:14px;color:rgba(17,17,17,.6)}
+.cat{left:38px;top:944px;display:flex;gap:32px}
+.cat div{width:56px;display:flex;flex-direction:column;align-items:center;gap:11px;font-size:14px;font-weight:500;color:#595959;white-space:nowrap}
+.cat i{width:56px;height:56px;border-radius:24px;display:grid;place-items:center}
+.cat svg{width:32px;height:32px}
+.rec{left:0;top:1077px;width:402px;height:684px;background:#fff;border-radius:50px 50px 0 0;padding:32px;display:flex;flex-direction:column;gap:32px}
+.rh{display:flex;justify-content:space-between;align-items:center;padding:0 8px}
+.rh h3{font-size:20px;font-weight:800}
+.rh span{font-size:13.5px;color:var(--t2)}
+.row{height:80px;display:flex;align-items:center;gap:16px}
+.row .th{width:56px;height:56px;border-radius:16px;background:var(--bg) url(assets/rec.webp) center/41px 44px no-repeat;flex:none}
+.row .rt{flex:1}
+.row .rt b{display:block;font-size:16px}
+.row .rt span{display:block;font-size:14px;color:var(--t2);margin-top:4px}
+.row time{font-size:12px;color:var(--t2)}
+.row.new{animation:rowin .6s var(--ease)}
+@keyframes rowin{from{opacity:0;transform:translateY(-8px)}}
+.banner{height:112px;border-radius:20px;background:linear-gradient(90deg,#ffdf5a,#fff6d3);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:relative}
+.banner b{font-size:18px;line-height:25px}
+.banner i{width:69px;height:64px;background:url(assets/banner.webp) center/contain no-repeat}
+.banner em{position:absolute;right:14px;top:12px;font-style:normal;font-size:11px;font-weight:600;color:#fff;background:rgba(4,8,15,.5);border-radius:99px;padding:6px 8px;line-height:1}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:101px;z-index:20}
+.tabbar nav{position:absolute;left:20px;top:0;width:362px;height:67px;border-radius:999px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(29px);backdrop-filter:blur(29px);box-shadow:inset 0 0 0 1px #eee,0 4px 15px rgba(0,0,0,.08);display:flex;align-items:center;padding:0 9px}
+.tabbar a{width:86px;height:53px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:600}
+.tabbar a.on{background:rgba(0,0,0,.08);font-weight:700}
+.tabbar svg{width:24px;height:24px}
+/* bottom sheet */
+.dimmer{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s;z-index:50}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:454px;background:#fff;border-radius:50px 50px 0 0;z-index:51;padding:12px 20px 0;display:flex;flex-direction:column;gap:24px;transform:translateY(105%);transition:transform .38s var(--ease)}
+#s-home.sheet-open .dimmer{opacity:1;pointer-events:auto}
+#s-home.sheet-open .sheet{transform:none}
+.handle{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+.sheet h2{font-size:20px;font-weight:700;margin-top:4px}
+.sheet .sub{font-size:14px;color:var(--t3);margin-top:6px}
+.tabs{height:54px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);padding:4px;display:flex;gap:4px}
+.tabs button{flex:1;border-radius:999px;font-size:15px;color:var(--t3)}
+.tabs button.on{background:var(--fill);color:var(--t1);font-weight:700}
+.panel{display:flex;flex-direction:column;gap:12px;padding:0 16px;margin-top:20px}
+.ph{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.ph span{font-size:12px;font-weight:400;color:var(--t3)}
+.opts{display:flex;gap:8px;height:48px}
+.opts button{flex:1;border-radius:16px;background:var(--bg);font-size:15px;color:var(--t2);position:relative;transition:background .2s,box-shadow .2s}
+.opts button.on{background:var(--fill);box-shadow:inset 0 0 0 1px rgba(51,170,51,.83);color:var(--t1);font-weight:700}
+.opts .chip{position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:var(--gt);color:var(--g)}
+.note{height:66px;border-radius:16px;background:linear-gradient(90deg,#cdebe1,#ecf6aa);padding:14px 16px}
+.note b{display:block;font-size:15px}
+.note span{display:block;font-size:13px;color:var(--t2);margin-top:4px}
+.sheet .btns{display:flex;gap:10px;margin-top:auto;padding-bottom:34px}
+.sheet .btns .s{width:110px}
+.sheet .btns .p{flex:1}
+.soon{position:absolute;left:50%;bottom:120px;transform:translate(-50%,8px);background:rgba(45,45,45,.92);color:#fff;font-size:13px;padding:9px 14px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:60;white-space:nowrap}
+.soon.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<section class="screen" id="s-home">
+  <div class="scroll" id="homeScroll">
+    <div class="cv">
+      <div class="hero"></div>
+      <div class="zone" id="hZone"></div>
+      <span class="chip zchip" id="hChip" style="background:var(--yt);color:var(--y)">A-12 물 부족</span>
+      <div class="col">
+        <button class="warn press" id="hWarn">
+          <span class="wi" id="hWarnIc"><svg width="23" height="23" viewBox="0 0 23 23"><use href="#warnic"/></svg></span>
+          <span class="wt"><b id="hWarnT">A-12 토마토 흙이 말랐어요</b><span id="hWarnS">흙 수분 18% · 오늘 12:00</span></span>
+          <svg id="hChev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3.5L10.5 8L6 12.5" stroke="#333" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="card growth">
+          <div class="gh"><div><h3>토마토 성장 단계</h3><p>22일(토) 오전 수확 예정</p></div><span class="tog"><i></i>관찰 강화</span></div>
+          <div class="stages" id="stages"></div>
+          <button class="btn p press" id="hReq">로봇 작업 요청</button>
+        </div>
+        <div class="stats">
+          <div class="card"><b>27℃</b><div class="lab">밭 기온</div></div>
+          <div class="card"><b id="hMoist">18%</b><div class="lab">흙 수분 <span class="chip" id="hMoistChip" style="background:var(--rt);color:var(--r)">부족</span></div></div>
+        </div>
+      </div>
+      <div class="cat">
+        <div><i style="background:linear-gradient(135deg,#afdd4d,#ecffd5)"><svg viewBox="0 0 32 32"><rect x="5" y="9" width="22" height="15" rx="5" fill="#fff" opacity=".9"/><path d="M14 13.5v6l5-3z" fill="#81af1e"/></svg></i>실시간 보기</div>
+        <div><i style="background:linear-gradient(135deg,#ffba59,#ffeed7)"><svg viewBox="0 0 32 32"><rect x="4" y="8" width="24" height="18" rx="9" fill="#ff9f39"/><rect x="13" y="13" width="2.5" height="6" rx="1.2" fill="#fff"/><rect x="18" y="13" width="2.5" height="6" rx="1.2" fill="#fff"/></svg></i>커뮤니티</div>
+        <div><i style="background:linear-gradient(135deg,#ff847d,#ffe0de)"><svg viewBox="0 0 32 32"><path d="M5 9a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-8l-6 5v-5H9a4 4 0 0 1-4-4z" fill="#ff615a"/><circle cx="11" cy="13.5" r="1.8" fill="#fff"/><circle cx="16" cy="13.5" r="1.8" fill="#fff"/><circle cx="21" cy="13.5" r="1.8" fill="#fff"/></svg></i>농장 소식</div>
+        <div><i style="background:linear-gradient(135deg,#62b7ff,#d8edff);border-radius:50%"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22l12-12M14 10h8v8"/></svg></i>수확 나누기</div>
+      </div>
+      <div class="rec">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="rh"><h3>최근 기록</h3><span>더보기</span></div>
+          <div id="recList">
+            <div class="row"><i class="th"></i><div class="rt"><b>원격 관수 3분</b><span>물 주기 완료</span></div><time>목 19:15</time></div>
+            <div class="row"><i class="th"></i><div class="rt"><b>성장 단계가 바뀌었어요</b><span>꽃 핌 → 열매 자람</span></div><time>월 08:00</time></div>
+            <div class="row"><i class="th"></i><div class="rt"><b>잎 상태 확인</b><span>이상 없음</span></div><time>오늘 08:00</time></div>
+          </div>
+        </div>
+        <div class="banner"><b>씨앗 크레딧<br>사용법 확인하고 경품받기!</b><i></i><em>1/3</em></div>
+      </div>
+    </div>
+  </div>
+  <div class="top" id="homeTop">
+    <div class="sb"><b>9:41</b><svg viewBox="0 0 70 13"><use href="#lv"/></svg></div>
+    <div class="hdr">
+      <span class="ico"><svg viewBox="0 0 40 40"><use href="#bell"/></svg></span>
+      <svg class="logo" viewBox="0 0 141 28"><use href="#logo"/></svg>
+      <span class="ico"><svg viewBox="0 0 40 40"><use href="#menu"/></svg></span>
+    </div>
+  </div>
+  <div class="tabbar"><nav>
+    <a class="on"><svg viewBox="0 0 24 24"><use href="#t0"/></svg>팜트윈</a>
+    <a><svg viewBox="0 0 24 24"><use href="#t1"/></svg>나눔</a>
+    <a><svg viewBox="0 0 24 24"><use href="#t2"/></svg>판매</a>
+    <a><svg viewBox="0 0 24 24"><use href="#t3"/></svg>마이</a>
+  </nav><div class="hi"></div></div>
+  <div class="dimmer" id="dim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-label="로봇 작업 요청">
+    <div class="handle"></div>
+    <div><h2>로봇 작업 요청</h2><p class="sub" id="shSub">A-12 토마토 · 흙 수분 18%</p></div>
+    <div>
+      <div class="tabs" id="tabs"><button class="on">물 주기</button><button data-soon>잎 정리</button><button data-soon>수확</button></div>
+      <div class="panel">
+        <div class="ph">물 주기 · 시간<span>A-12 · 토마토</span></div>
+        <div class="opts" id="opts">
+          <button data-m="1">1분</button>
+          <button data-m="3" class="on">3분<span class="chip">추천</span></button>
+          <button data-m="5">5분</button>
+        </div>
+        <div class="note"><b id="nL">예상 물 양 약 6L</b><span id="nP">흙 수분 18% → 62% 예상</span></div>
+      </div>
+    </div>
+    <div class="btns"><button class="btn s press" id="shCancel">취소</button><button class="btn p press" id="shGo">물 3분 주기</button></div>
+    <div class="hi"></div>
+  </div>
+  <div class="soon" id="soon">시연에서는 물 주기만 할 수 있어요</div>
+</section>
+
+<!-- ========== 4. 물 주는 중 / 5. 완료 ========== -->
+<style>
+.body{position:absolute;top:116px;left:0;right:0;padding:8px 20px 0;display:flex;flex-direction:column;gap:16px}
+.field{height:240px;border-radius:24px;background:#eef3ea;position:relative;overflow:hidden}
+.field .img{position:absolute;left:-59px;top:-20px;width:480px;height:288px;background:url(assets/field.webp) center/contain no-repeat}
+.field .z{position:absolute;left:110px;top:86px;width:140px;height:80px;border-radius:50%;filter:blur(18px)}
+.field .chip{position:absolute;left:50%;top:62px;transform:translateX(-50%);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.z.water{background:rgba(98,183,255,.55);animation:breathe 1.6s ease-in-out infinite}
+.z.done{background:rgba(129,175,30,.55)}
+.drops{position:absolute;left:120px;top:70px;width:120px;height:90px;pointer-events:none}
+.drops i{position:absolute;top:0;width:3px;height:9px;border-radius:3px;background:rgba(98,183,255,.9);animation:drop 1.1s linear infinite;opacity:0}
+@keyframes drop{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(70px);opacity:0}}
+.paused .drops i,.paused .z.water{animation-play-state:paused}
+.prog{padding:20px 20px 24px;display:flex;flex-direction:column;gap:12px}
+.prog h3{font-size:20px;font-weight:700}
+.timers{display:flex}
+.timers div{flex:1}
+.timers b{display:block;font-size:22px;font-weight:700;line-height:26px;font-variant-numeric:tabular-nums}
+.timers span{display:block;font-size:12px;color:var(--t3);margin-top:2px}
+.track{height:8px;border-radius:99px;background:var(--fill);overflow:hidden}
+.bar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#c7ebdb,#edf5ab 50%,#fab894);background-size:322px 100%}
+.duo{display:flex;gap:14px}
+.duo .card{flex:1;height:86px;padding:20px}
+.duo b{display:block;font-size:20px;font-weight:700;line-height:24px;font-variant-numeric:tabular-nums}
+.duo span{display:block;font-size:13px;color:var(--t2);margin-top:6px}
+.cap{font-size:13px;color:var(--t3);text-align:center}
+.foot{position:absolute;left:20px;right:20px;bottom:34px;display:flex;gap:8px}
+.foot .btn{flex:1}
+.ttl{padding:4px 20px 0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.ttl h3{font-size:22px;font-weight:700}
+.ttl p{font-size:14px;color:var(--t2)}
+.cmp{padding:18px 20px 20px;border-radius:24px}
+.cmp>span{font-size:13px;font-weight:700;color:var(--t2)}
+.cmp .v{display:flex;align-items:center;gap:14px;margin-top:8px;position:relative;width:max-content}
+.cmp .v b{font-size:30px;font-weight:700;line-height:36px}
+.cmp .v .c{position:absolute;right:-22px;top:-10px;background:var(--gt);color:var(--g)}
+.mini{background:#fff;border-radius:20px;padding:12px 20px}
+.mini span{display:block;font-size:12px;color:var(--t3)}
+.mini b{display:block;font-size:15px;margin-top:2px}
+.saved{background:#fff;border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.saved i{width:32px;height:32px;border-radius:50%;background:var(--bt);display:grid;place-items:center}
+.saved b{display:block;font-size:14px}
+.saved span{display:block;font-size:12px;color:var(--t3);margin-top:2px}
+#s-done .ttl,#s-done .cmp,#s-done .mini,#s-done .saved{opacity:0;transform:translateY(10px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+#s-done.on .ttl,#s-done.on .cmp,#s-done.on .mini,#s-done.on .saved{opacity:1;transform:none}
+#s-done.on .cmp{transition-delay:.1s}#s-done.on .mini{transition-delay:.2s}#s-done.on .saved{transition-delay:.3s}
+</style>
+<section class="screen" id="s-run">
+  <div class="sb"><b>9:41</b><svg viewBox="0 0 70 13"><use href="#lv"/></svg></div>
+  <div class="hdr"><button class="ico press" data-home aria-label="뒤로"><svg viewBox="0 0 40 40"><use href="#back"/></svg></button><h1>원격 관수</h1><span class="ico"><svg viewBox="0 0 40 40"><use href="#menu"/></svg></span></div>
+  <div class="body">
+    <div class="field"><div class="img"></div><div class="z water"></div><div class="drops" id="drops"></div><span class="chip" style="background:#fff;color:var(--t1)" id="rChip">A-12 물 주는 중</span></div>
+    <div class="card prog">
+      <h3 id="rTitle">원격 관수가 물을 주고 있어요</h3>
+      <div class="timers"><div><b id="tE">0:00</b><span>지난 시간</span></div><div><b id="tR">3:00</b><span>남은 시간</span></div><div><b id="tT">3:00</b><span>전체</span></div></div>
+      <div class="track"><div class="bar" id="bar"></div></div>
+    </div>
+    <div class="duo"><div class="card"><b id="rMoist">18% → 18%</b><span>흙 수분 오르는 중</span></div><div class="card"><b>A-12</b><span>로봇 작업 위치</span></div></div>
+    <p class="cap">화면을 닫아도 물 주기는 계속돼요 · 시연은 빠르게 재생돼요</p>
+  </div>
+  <div class="foot"><button class="btn s press" id="rPause">일시정지</button><button class="btn s press" id="rStop">작업 중단</button></div>
+  <div class="hi"></div>
+</section>
+
+<section class="screen" id="s-done">
+  <div class="sb"><b>9:41</b><svg viewBox="0 0 70 13"><use href="#lv"/></svg></div>
+  <div class="hdr"><button class="ico press" data-home aria-label="뒤로"><svg viewBox="0 0 40 40"><use href="#back"/></svg></button><h1>원격 관수</h1><span class="ico"><svg viewBox="0 0 40 40"><use href="#menu"/></svg></span></div>
+  <div class="body">
+    <div class="field"><div class="img"></div><div class="z done"></div><span class="chip" style="background:var(--gt);color:var(--g)">A-12 물 주기 완료</span></div>
+    <div class="ttl"><span class="chip" style="background:var(--gt);color:var(--g)">GOOD</span><h3>물 주기를 마쳤어요</h3><p id="dSub">A-12 토마토 · 3분 · 약 6L</p></div>
+    <div class="cmp card"><span>흙 수분</span><div class="v"><b style="color:#b9bcc4" id="dFrom">18%</b><b style="font-size:22px;font-weight:400;color:var(--t3)">→</b><b id="dTo">62%</b><span class="chip c">적정</span></div></div>
+    <div class="mini"><span>다음 물 주기 예상</span><b>12월 1일(화) 오전</b></div>
+    <div class="saved"><i><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-7" stroke="#62b7ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><div><b>최근 기록에 저장했어요</b><span id="dRec">원격 관수 3분 · 물 주기 완료</span></div></div>
+  </div>
+  <div class="foot" style="bottom:42px"><button class="btn p press" id="dHome" style="height:52px">홈으로</button></div>
+  <div class="hi"></div>
+</section>
+
+</div>
+</div>
+<button id="reset">처음부터 다시</button><button id="guideBtn" aria-pressed="true">탭 안내 켜짐</button>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<radialGradient id="ag0" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(21 0) rotate(130.7) scale(32.3)"><stop stop-color="#AFDD4D"/><stop offset="1" stop-color="#ECFFD5" stop-opacity="0"/></radialGradient>
+<radialGradient id="ag1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(4 5.7) scale(10.9)"><stop stop-color="#FF847D"/><stop offset="1" stop-color="#FFE0DE" stop-opacity="0"/></radialGradient>
+<radialGradient id="ag2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(4.8 18) scale(13)"><stop stop-color="#FFBA59"/><stop offset="1" stop-color="#FFEED7" stop-opacity="0"/></radialGradient>
+<radialGradient id="ag3" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(17.2 19.7) scale(5.8)"><stop stop-color="#62B7FF"/><stop offset="1" stop-color="#D8EDFF"/></radialGradient>
+<filter id="af0" x="-30" y="-30" width="90" height="90" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="5.6"/></filter>
+<filter id="af1" x="-30" y="-30" width="90" height="90" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="af2" x="-30" y="-30" width="90" height="90" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="7"/></filter>
+<clipPath id="ac"><rect width="22.4" height="22.4" rx="4.5"/></clipPath>
+<symbol id="appic" viewBox="0 0 22.4 22.4"><g clip-path="url(#ac)"><rect width="22.4" height="22.4" fill="#fff"/><rect width="22.4" height="22.4" fill="url(#ag0)"/><circle cx="4" cy="5.7" r="10.9" fill="url(#ag1)" fill-opacity=".7" filter="url(#af0)"/><circle cx="4.8" cy="18" r="13" fill="url(#ag2)" filter="url(#af1)"/><circle cx="17.2" cy="19.7" r="5.8" fill="url(#ag3)" filter="url(#af2)"/></g></symbol>
+<symbol id="logo" viewBox="0 0 141 28"><g fill="#3A3D4D"><path d="M136.418 22.462L132.117 16.735L136.395 11.353H139.868L134.854 17.425L134.969 15.953L140.098 22.462H136.418ZM129.334 22.462V5.83301H132.347V22.462H129.334Z"/><path d="M123.948 22.6921C122.813 22.6921 121.794 22.4391 120.889 21.9331C119.984 21.4271 119.271 20.7371 118.75 19.8631C118.229 18.9891 117.968 18.0078 117.968 16.9191C117.968 15.8151 118.229 14.8261 118.75 13.9521C119.271 13.0781 119.984 12.3881 120.889 11.8821C121.809 11.3608 122.829 11.1001 123.948 11.1001C124.822 11.1001 125.627 11.2611 126.363 11.5831C127.099 11.9051 127.735 12.3651 128.272 12.9631L126.34 14.9181C126.049 14.5961 125.696 14.3508 125.282 14.1821C124.883 14.0134 124.439 13.9291 123.948 13.9291C123.396 13.9291 122.898 14.0594 122.453 14.3201C122.024 14.5654 121.679 14.9104 121.418 15.3551C121.173 15.7844 121.05 16.2981 121.05 16.8961C121.05 17.4788 121.173 18.0001 121.418 18.4601C121.679 18.9048 122.024 19.2574 122.453 19.5181C122.898 19.7634 123.396 19.8861 123.948 19.8861C124.454 19.8861 124.906 19.8018 125.305 19.6331C125.719 19.4491 126.072 19.1884 126.363 18.8511L128.318 20.8061C127.751 21.4194 127.099 21.8871 126.363 22.2091C125.627 22.5311 124.822 22.6921 123.948 22.6921Z"/><path d="M111.52 22.6921C110.401 22.6921 109.389 22.4391 108.484 21.9331C107.595 21.4118 106.882 20.7141 106.345 19.8401C105.824 18.9508 105.563 17.9618 105.563 16.8731C105.563 15.7844 105.824 14.8108 106.345 13.9521C106.867 13.0781 107.58 12.3881 108.484 11.8821C109.389 11.3608 110.393 11.1001 111.497 11.1001C112.632 11.1001 113.644 11.3608 114.533 11.8821C115.438 12.3881 116.151 13.0781 116.672 13.9521C117.194 14.8108 117.454 15.7844 117.454 16.8731C117.454 17.9618 117.194 18.9508 116.672 19.8401C116.151 20.7141 115.438 21.4118 114.533 21.9331C113.644 22.4391 112.64 22.6921 111.52 22.6921ZM111.497 19.8861C112.065 19.8861 112.563 19.7634 112.992 19.5181C113.437 19.2574 113.774 18.9048 114.004 18.4601C114.25 18.0001 114.372 17.4788 114.372 16.8961C114.372 16.3134 114.25 15.7998 114.004 15.3551C113.759 14.9104 113.422 14.5654 112.992 14.3201C112.563 14.0594 112.065 13.9291 111.497 13.9291C110.945 13.9291 110.455 14.0594 110.025 14.3201C109.596 14.5654 109.259 14.9104 109.013 15.3551C108.768 15.7998 108.645 16.3134 108.645 16.8961C108.645 17.4788 108.768 18.0001 109.013 18.4601C109.259 18.9048 109.596 19.2574 110.025 19.5181C110.455 19.7634 110.945 19.8861 111.497 19.8861Z"/><path d="M101.307 22.462V5.83301H104.32V22.462H101.307Z"/><path d="M94.6393 22.692C93.842 22.692 93.1213 22.5233 92.4773 22.186C91.8333 21.8487 91.3197 21.3887 90.9363 20.806C90.553 20.2233 90.346 19.5717 90.3153 18.851V14.895C90.346 14.1743 90.553 13.5303 90.9363 12.963C91.335 12.3803 91.8563 11.928 92.5003 11.606C93.1443 11.284 93.8573 11.123 94.6393 11.123C95.6667 11.123 96.5867 11.376 97.3993 11.882C98.212 12.388 98.8483 13.078 99.3083 13.952C99.7837 14.826 100.021 15.815 100.021 16.919C100.021 18.0077 99.7837 18.989 99.3083 19.863C98.8483 20.737 98.212 21.427 97.3993 21.933C96.5867 22.439 95.6667 22.692 94.6393 22.692ZM88.4753 22.462V5.83301H91.4883V14.09L90.9823 16.758L91.4653 19.472V22.462H88.4753ZM94.1333 19.909C94.6853 19.909 95.1683 19.7863 95.5823 19.541C96.0117 19.2803 96.3413 18.9277 96.5713 18.483C96.8167 18.023 96.9393 17.494 96.9393 16.896C96.9393 16.3133 96.8167 15.7997 96.5713 15.355C96.3413 14.895 96.0117 14.5423 95.5823 14.297C95.153 14.0363 94.6623 13.906 94.1103 13.906C93.5583 13.906 93.0677 14.0363 92.6383 14.297C92.2243 14.5423 91.8947 14.895 91.6493 15.355C91.4193 15.7997 91.3043 16.3133 91.3043 16.896C91.3043 17.494 91.4193 18.023 91.6493 18.483C91.8947 18.9277 92.232 19.2803 92.6613 19.541C93.0907 19.7863 93.5813 19.909 94.1333 19.909Z"/><path d="M31.198 22.462V11.353H34.211V22.462H31.198ZM38.443 22.462V15.907C38.443 15.263 38.236 14.7647 37.822 14.412C37.4233 14.044 36.925 13.86 36.327 13.86C35.9283 13.86 35.568 13.9444 35.246 14.113C34.924 14.2664 34.671 14.4964 34.487 14.803C34.303 15.1097 34.211 15.4777 34.211 15.907L33.038 15.332C33.038 14.4734 33.222 13.7297 33.59 13.101C33.9733 12.4724 34.487 11.9894 35.131 11.652C35.775 11.2994 36.5033 11.123 37.316 11.123C38.0827 11.123 38.7803 11.2994 39.409 11.652C40.0377 11.9894 40.536 12.4724 40.904 13.101C41.272 13.7144 41.456 14.458 41.456 15.332V22.462H38.443ZM45.688 22.462V15.907C45.688 15.263 45.481 14.7647 45.067 14.412C44.6683 14.044 44.17 13.86 43.572 13.86C43.1887 13.86 42.8283 13.9444 42.491 14.113C42.169 14.2664 41.916 14.4964 41.732 14.803C41.548 15.1097 41.456 15.4777 41.456 15.907L39.731 15.493C39.7923 14.6037 40.03 13.837 40.444 13.193C40.858 12.5337 41.4023 12.0277 42.077 11.675C42.7517 11.307 43.503 11.123 44.331 11.123C45.159 11.123 45.9027 11.2994 46.562 11.652C47.2213 11.9894 47.7427 12.48 48.126 13.124C48.5093 13.768 48.701 14.5347 48.701 15.424V22.462H45.688Z"/><path d="M22.3647 22.462V11.353H25.3777V22.462H22.3647ZM25.3777 16.321L24.2047 15.539C24.3427 14.1744 24.7414 13.101 25.4007 12.319C26.0601 11.5217 27.0107 11.123 28.2527 11.123C28.7894 11.123 29.2724 11.215 29.7017 11.399C30.1311 11.5677 30.5221 11.8514 30.8747 12.25L28.9887 14.412C28.8201 14.228 28.6131 14.09 28.3677 13.998C28.1377 13.906 27.8694 13.86 27.5627 13.86C26.9187 13.86 26.3897 14.067 25.9757 14.481C25.5771 14.8797 25.3777 15.493 25.3777 16.321Z"/><path d="M14.1793 22.692C13.1673 22.692 12.2549 22.439 11.4423 21.933C10.6296 21.427 9.99326 20.737 9.53326 19.863C9.07326 18.989 8.84326 18.0077 8.84326 16.919C8.84326 15.815 9.07326 14.826 9.53326 13.952C9.99326 13.078 10.6296 12.388 11.4423 11.882C12.2549 11.376 13.1673 11.123 14.1793 11.123C14.9766 11.123 15.6896 11.284 16.3183 11.606C16.9469 11.928 17.4453 12.3804 17.8133 12.963C18.1966 13.5304 18.4036 14.1744 18.4343 14.895V18.897C18.4036 19.633 18.1966 20.2847 17.8133 20.852C17.4453 21.4194 16.9469 21.8717 16.3183 22.209C15.6896 22.531 14.9766 22.692 14.1793 22.692ZM14.7313 19.909C15.5746 19.909 16.2569 19.633 16.7783 19.081C17.2996 18.5137 17.5603 17.7854 17.5603 16.896C17.5603 16.3134 17.4376 15.7997 17.1923 15.355C16.9623 14.895 16.6326 14.5424 16.2033 14.297C15.7893 14.0364 15.2986 13.906 14.7313 13.906C14.1793 13.906 13.6886 14.0364 13.2593 14.297C12.8453 14.5424 12.5156 14.895 12.2703 15.355C12.0403 15.7997 11.9253 16.3134 11.9253 16.896C11.9253 17.494 12.0403 18.023 12.2703 18.483C12.5156 18.9277 12.8453 19.2804 13.2593 19.541C13.6886 19.7864 14.1793 19.909 14.7313 19.909ZM17.3993 22.462V19.472L17.8823 16.758L17.3993 14.09V11.353H20.3893V22.462H17.3993Z"/><path d="M2.576 22.4621V10.1571C2.576 9.26774 2.76767 8.48574 3.151 7.81108C3.53433 7.12108 4.07867 6.57674 4.784 6.17808C5.48933 5.77941 6.31733 5.58008 7.268 5.58008C7.98867 5.58008 8.60967 5.70274 9.131 5.94808C9.65233 6.19341 10.12 6.53074 10.534 6.96008L8.625 8.89208C8.45633 8.72341 8.27233 8.59308 8.073 8.50108C7.87367 8.40908 7.62067 8.36308 7.314 8.36308C6.762 8.36308 6.33267 8.51641 6.026 8.82308C5.73467 9.11441 5.589 9.53608 5.589 10.0881V22.4621H2.576ZM0 13.9981V11.3531H8.878V13.9981H0Z"/></g><use href="#appic" x="56.9" y="2.7" width="22.4" height="22.4"/></symbol>
+<symbol id="bell" viewBox="0 0 40 40"><path d="M13.169 19.3102L13.403 16.9702C13.7419 13.581 16.5939 11 20 11C23.4061 11 26.2581 13.581 26.597 16.9702L26.831 19.3102C26.8534 19.5343 26.8646 19.6463 26.8789 19.7572C26.9836 20.5737 27.2138 21.3692 27.5612 22.1155C27.6084 22.2168 27.6588 22.3175 27.7595 22.519L27.9528 22.9056C28.2375 23.4751 28.3799 23.7598 28.3819 23.9912C28.3853 24.3763 28.1673 24.7291 27.8213 24.8983C27.6134 25 27.2951 25 26.6584 25H13.3416C12.7049 25 12.3866 25 12.1787 24.8983C11.8327 24.7291 11.6147 24.3763 11.6181 23.9912C11.6201 23.7598 11.7625 23.4751 12.0472 22.9056L12.2405 22.519C12.3412 22.3175 12.3916 22.2168 12.4388 22.1155C12.7862 21.3692 13.0164 20.5737 13.1211 19.7572C13.1354 19.6463 13.1466 19.5343 13.169 19.3102Z" fill="none" stroke="#3A3D4D" stroke-width="2"/><path d="M17.2282 28C17.379 28.364 17.5999 28.6947 17.8785 28.9733C18.1571 29.2518 18.4878 29.4728 18.8518 29.6236C19.2158 29.7744 19.6059 29.8519 19.9998 29.8519C20.3938 29.8519 20.7839 29.7744 21.1479 29.6236C21.5119 29.4728 21.8426 29.2518 22.1212 28.9733C22.3997 28.6947 22.6207 28.364 22.7715 28" fill="none" stroke="#3A3D4D" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="8" r="3" fill="#FF4A54"/></symbol>
+<symbol id="menu" viewBox="0 0 40 40"><path d="M12 14H28M12 20.3H28M12 26.6H28" stroke="#3A3D4D" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="back" viewBox="0 0 40 40"><path d="M23 13L16 20L23 27" fill="none" stroke="#3A3D4D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="warnic" viewBox="0 0 23 23"><path d="M13.679 4.2075L20.2415 15.4575C20.7496 16.3275 20.7524 17.4028 20.2508 18.2756C19.7493 19.1494 18.8193 19.6875 17.8124 19.6875H4.6874C3.68052 19.6875 2.75052 19.1494 2.24896 18.2756C1.7474 17.4028 1.75021 16.3275 2.25833 15.4575L8.82083 4.2075C9.32427 3.34406 10.2496 2.8125 11.2499 2.8125C12.2502 2.8125 13.1755 3.34406 13.679 4.2075ZM11.2499 8.4375C10.7324 8.4375 10.3124 8.8575 10.3124 9.375C10.3124 9.8925 10.7324 10.3125 11.2499 10.3125H11.2593C11.7768 10.3125 12.1968 9.8925 12.1968 9.375C12.1968 8.8575 11.7768 8.4375 11.2593 8.4375H11.2499ZM12.1874 12.1875C12.1874 11.67 11.7674 11.25 11.2499 11.25C10.7324 11.25 10.3124 11.67 10.3124 12.1875V15.9375C10.3124 16.455 10.7324 16.875 11.2499 16.875C11.7674 16.875 12.1874 16.455 12.1874 15.9375V12.1875Z" fill="#B58100"/></symbol>
+<symbol id="dropic" viewBox="0 0 23 23"><path d="M11.5 3.5c3 3.6 5.5 6.7 5.5 9.6a5.5 5.5 0 0 1-11 0c0-2.9 2.5-6 5.5-9.6z" fill="#62B7FF"/></symbol>
+<symbol id="stopic" viewBox="0 0 23 23"><circle cx="11.5" cy="11.5" r="8.5" fill="#5D6270"/><rect x="8.3" y="8.3" width="6.4" height="6.4" rx="1.2" fill="#fff"/></symbol>
+<symbol id="okic" viewBox="0 0 23 23"><circle cx="11.5" cy="11.5" r="8.5" fill="#81AF1E"/><path d="M7.5 11.8l2.7 2.7 5.3-5.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="lv" viewBox="24 4 70 13"><g fill="currentColor"><path fill-rule="evenodd" d="M41.27 5.85c0-.57-.43-1.03-.95-1.03h-.96c-.53 0-.95.46-.95 1.03v8.9c0 .57.42 1.02.95 1.02h.96c.52 0 .95-.45.95-1.02zm-6.65 1.16h.95c.53 0 .96.47.96 1.05v6.66c0 .58-.43 1.05-.96 1.05h-.95c-.53 0-.96-.47-.96-1.05V8.07c0-.58.43-1.06.96-1.06zm-3.88 2.38h-.96c-.52 0-.95.47-.95 1.06v4.26c0 .59.43 1.06.95 1.06h.96c.52 0 .95-.47.95-1.06v-4.26c0-.59-.43-1.06-.95-1.06zm-4.75 2.19h-.95c-.53 0-.96.47-.96 1.05v2.1c0 .58.43 1.04.96 1.04h.95c.53 0 .96-.46.96-1.04v-2.1c0-.58-.43-1.05-.96-1.05z"/><path fill-rule="evenodd" d="M55.22 6.99c2.23 0 4.37.82 5.98 2.3.12.12.32.12.44 0l1.16-1.13a.31.31 0 0 0 0-.44c-4.24-3.92-10.92-3.92-15.16 0a.31.31 0 0 0 0 .44l1.16 1.13c.12.12.32.12.44 0a8.8 8.8 0 0 1 5.98-2.3zm0 3.78c1.21 0 2.39.46 3.29 1.29.12.11.31.11.43-.01l1.15-1.18a.32.32 0 0 0 0-.47 6.85 6.85 0 0 0-9.74 0 .32.32 0 0 0 0 .47l1.15 1.18c.12.12.31.12.43.01a4.9 4.9 0 0 1 3.29-1.29zm2.26 2.5a.35.35 0 0 1-.09.25l-1.95 2.2a.29.29 0 0 1-.43 0l-1.95-2.2a.35.35 0 0 1 .01-.5c1.24-1.17 3.07-1.17 4.31 0 .07.07.1.16.1.25z"/><rect x="69.6" y="4.9" width="21.5" height="10.8" rx="3.4" fill="none" stroke="currentColor" stroke-width=".9" opacity=".35"/><path opacity=".4" d="M92.45 8.76v3.65c.72-.31 1.19-1.03 1.19-1.83s-.47-1.51-1.19-1.82"/><rect x="70.95" y="6.27" width="18.8" height="8.06" rx="2.2"/></g></symbol>
+<symbol id="t0" viewBox="0 0 24 24"><path d="M12 2.7c.49 0 .96.17 1.33.49l7.24 6.18c.23.19.41.43.54.71.13.27.19.57.19.87v8.3c0 .54-.22 1.07-.6 1.45-.39.39-.92.6-1.47.6H4.77c-.55 0-1.08-.21-1.46-.6-.39-.38-.61-.91-.61-1.45v-8.3c0-.3.07-.6.19-.87.13-.28.32-.52.55-.71l7.23-6.18c.37-.32.85-.49 1.33-.49z" fill="#3A3D4D" stroke="#3A3D4D" stroke-width="1.6"/><path d="M8 14c.37 1.74 2.02 3 4 3s3.63-1.26 4-3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="t1" viewBox="0 0 24 24"><path d="M16.11 3C19.63 3 22 6.35 22 9.48 22 15.81 12.18 21 12 21S2 15.81 2 9.48C2 6.35 4.37 3 7.89 3c2.02 0 3.34 1.02 4.11 1.92C12.77 4.02 14.09 3 16.11 3z" fill="none" stroke="#3A3D4D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="t2" viewBox="0 0 24 24"><path d="M20.86 5.54v13.79c0 .52-.2 1.02-.57 1.39-.37.37-.87.58-1.4.58H5.11c-.53 0-1.03-.21-1.4-.58-.37-.37-.57-.87-.57-1.39V5.54L6.09 2.7h11.82l2.95 2.84zm-17.72 0h17.72M15.94 9.48a3.94 3.94 0 0 1-7.88 0" fill="none" stroke="#3A3D4D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="t3" viewBox="0 0 24 24"><g fill="none" stroke="#3A3D4D" stroke-width="1.6"><circle cx="12.6" cy="12.1" r="9.3"/><circle cx="12.5" cy="9.75" r="2.75"/><path d="M6.6 18.3c1-2.6 3.2-4 5.9-4s4.9 1.4 5.9 4"/></g></symbol>
+</defs>
+</svg>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const wrap=$('#wrap'),reset=$('#reset');
+/* fit stage */
+function fit(){const w=innerWidth,h=innerHeight,big=w>=600;
+  wrap.classList.toggle('bezel',big);reset.style.display=big?'block':'none';$('#guideBtn').style.display=big?'block':'none';
+  const pad=big?140:0,s=Math.min((w-(big?60:0))/402,(h-pad)/874);
+  wrap.style.transform=`scale(${s})${big?' translateY(-32px)':''}`;wrap.style.borderRadius=big?'62px':'0'}
+addEventListener('resize',fit);fit();
+
+/* growth stage graph */
+$('#stages').innerHTML=[0,52,104,157,209,261,313].map(x=>`<i class="ln" style="left:${x+1}px"></i>`).join('')+
+ ['씨앗','모종','꽃','열매','수확','정리'].map((t,i)=>`<span class="lb" style="left:${i*52.2+1}px">${t}</span>`).join('')+
+ '<i class="tomato"></i><span class="now">현재</span>';
+$('#drops').innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${(i*37)%118}px;animation-delay:${(i*0.29)%1.1}s"></i>`).join('');
+
+/* data */
+const OPT={1:{L:2,to:33},3:{L:6,to:62},5:{L:10,to:78}};
+const SPEED=2600; // 1분 = 2.6초로 빠르게 재생
+let mins=3,state='need',cur=18,from=18,goal=62,raf=0,timer=0,onRun=false;
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+
+let guideOn=true,cur_id='s-lock';
+function guide(){$$('.guide').forEach(n=>n.classList.remove('guide'));if(!guideOn)return;
+  const open=$('#s-home').classList.contains('sheet-open');let t=null;
+  if(cur_id==='s-lock')t='#noti';
+  else if(cur_id==='s-done')t='#dHome';
+  else if(cur_id==='s-home')t=open?'#shGo':(state==='need'||state==='stopped'||state==='running')?'#hWarn':null;
+  if(t)$(t).classList.add('guide')}
+function show(id){onRun=id==='s-run';cur_id=id;$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));guide()}
+function toast(){const t=$('#soon');t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1500)}
+
+/* 1. lock */
+function toLock(){cancelAnimationFrame(raf);clearTimeout(timer);state='need';cur=18;$$('#recList .new').forEach(n=>n.remove());
+  setHome();closeSheet();pick(3);hs.scrollTop=0;
+  $('#noti').classList.remove('show');show('s-lock');timer=setTimeout(()=>$('#noti').classList.add('show'),700)}
+$('#noti').onclick=()=>toHome();
+
+/* 2. home — 상태별 카드: need 물 부족 / running 물 주는 중 / stopped 중단 / done 완료 */
+const LOOK={
+ need:{ic:'warnic',bg:'var(--yt)',t:'A-12 토마토 흙이 말랐어요',chip:['A-12 물 부족','var(--yt)','var(--y)'],zone:''},
+ running:{ic:'dropic',bg:'var(--bt)',t:'A-12 원격 관수가 물을 주고 있어요',chip:['A-12 물 주는 중','#fff','var(--t1)'],zone:'water'},
+ stopped:{ic:'stopic',bg:'var(--fill)',t:'A-12 토마토 물 주기를 중단했어요',chip:['A-12 물 주기 중단','var(--yt)','var(--y)'],zone:''},
+ done:{ic:'okic',bg:'var(--gt)',t:'A-12 토마토 물 주기를 마쳤어요',chip:['A-12 물 주기 완료','var(--gt)','var(--g)'],zone:'ok'}};
+let stopAt='0:00';
+function setHome(){const k=LOOK[state],w=$('#hWarn');
+  $('#hZone').className='zone '+k.zone;
+  const c=$('#hChip');[c.textContent,c.style.background,c.style.color]=k.chip;
+  w.classList.toggle('ok',state==='done');w.classList.remove('gone');
+  $('#hWarnIc').style.background=k.bg;
+  $('#hWarnIc').innerHTML=`<svg width="23" height="23" viewBox="0 0 23 23"><use href="#${k.ic}"/></svg>`;
+  $('#hWarnT').textContent=k.t;homeSub();
+  $('#hMoist').textContent=Math.round(cur)+'%';
+  const ok=cur>=40,m=$('#hMoistChip');m.textContent=ok?'적정':'부족';m.style.background=ok?'var(--gt)':'var(--rt)';m.style.color=ok?'var(--g)':'var(--r)';
+  $('#shSub').textContent=`A-12 토마토 · 흙 수분 ${Math.round(cur)}%`;pick(mins);guide()}
+function homeSub(){const s=$('#hWarnS'),c=Math.round(cur);
+  s.textContent=state==='need'?'흙 수분 18% · 오늘 12:00':state==='running'?`흙 수분 ${c}% · 남은 시간 ${$('#tR').textContent}`:
+  state==='stopped'?`흙 수분 ${c}% · ${stopAt}에서 멈춤 · 눌러서 이어 주기`:`흙 수분 ${c}% · 방금 전`}
+function addRec(t,s){$('#recList').insertAdjacentHTML('afterbegin',`<div class="row new"><i class="th"></i><div class="rt"><b>${t}</b><span>${s}</span></div><time>방금 전</time></div>`)}
+function toHome(){closeSheet();show('s-home')}
+const hs=$('#homeScroll');hs.onscroll=()=>$('#homeTop').classList.toggle('solid',hs.scrollTop>40);
+function openSheet(){if(state==='running'){show('s-run');return}$('#s-home').classList.add('sheet-open');guide()}
+function closeSheet(){$('#s-home').classList.remove('sheet-open');guide()}
+$('#hReq').onclick=openSheet;$('#hChip').onclick=openSheet;
+$('#hWarn').onclick=()=>state==='done'?$('#hWarn').classList.add('gone'):state==='stopped'?resume():openSheet();
+$('#dim').onclick=closeSheet;$('#shCancel').onclick=closeSheet;
+$$('#tabs [data-soon]').forEach(b=>b.onclick=toast);
+function target(m){return Math.max(OPT[m].to,Math.min(85,Math.round(cur)+OPT[m].to-18))}
+function pick(m){mins=m;$$('#opts button').forEach(b=>b.classList.toggle('on',+b.dataset.m===m));
+  $('#nL').textContent=`예상 물 양 약 ${OPT[m].L}L`;$('#nP').textContent=`흙 수분 ${Math.round(cur)}% → ${cur>18?target(m):OPT[m].to}% 예상`;$('#shGo').textContent=`물 ${m}분 주기`}
+$$('#opts button').forEach(b=>b.onclick=()=>pick(+b.dataset.m));
+/* drag sheet down to close */
+{let y0=null;const sh=$('#sheet');sh.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY});
+ addEventListener('pointerup',e=>{if(y0!==null&&e.clientY-y0>60)closeSheet();y0=null})}
+
+/* 4. running — 뒤로 가도 물 주기는 계속된다 */
+let t0=0,elapsed=0,paused=false;
+function startRun(){closeSheet();from=cur;goal=cur>18?target(mins):OPT[mins].to;state='running';elapsed=0;paused=false;
+  $('#rPause').textContent='일시정지';$('#s-run').classList.remove('paused');
+  $('#tT').textContent=fmt(mins*60);tick(0);setHome();setTimeout(()=>{show('s-run');t0=performance.now();raf=requestAnimationFrame(loop)},200)}
+function tick(p){const tot=mins*60,e=tot*p;$('#tE').textContent=fmt(e);$('#tR').textContent=fmt(tot-e);
+  cur=from+(goal-from)*p;$('#bar').style.width=(p*100)+'%';$('#rMoist').textContent=`${Math.round(from)}% → ${Math.round(cur)}%`;
+  if(!onRun&&state==='running'){$('#hMoist').textContent=Math.round(cur)+'%';homeSub()}}
+function loop(now){if(!paused){elapsed+=now-t0}t0=now;const p=Math.min(1,elapsed/(mins*SPEED));tick(p);
+  if(p<1)raf=requestAnimationFrame(loop);else timer=setTimeout(finish,600)}
+$('#shGo').onclick=startRun;
+function resume(){state='running';paused=false;$('#rPause').textContent='일시정지';$('#s-run').classList.remove('paused');
+  $$('#recList .new').forEach((n,i)=>{if(i===0&&n.textContent.includes('중단'))n.remove()});setHome();show('s-run');t0=performance.now();raf=requestAnimationFrame(loop)}
+$('#rPause').onclick=()=>{paused=!paused;$('#rPause').textContent=paused?'다시 시작':'일시정지';$('#s-run').classList.toggle('paused',paused)};
+$('#rStop').onclick=()=>{cancelAnimationFrame(raf);clearTimeout(timer);stopAt=$('#tE').textContent;state='stopped';
+  addRec('원격 관수 중단',`${mins}분 중 ${stopAt} 진행`);setHome();hs.scrollTop=0;toHome()};
+$$('[data-home]').forEach(b=>b.onclick=()=>{setHome();toHome()});
+
+/* 5. done */
+function finish(){state='done';cur=goal;addRec(`원격 관수 ${mins}분`,'물 주기 완료');setHome();
+  const o=OPT[mins];$('#dSub').textContent=`A-12 토마토 · ${mins}분 · 약 ${o.L}L`;$('#dFrom').textContent=Math.round(from)+'%';$('#dTo').textContent=Math.round(goal)+'%';
+  $('#dRec').textContent=`원격 관수 ${mins}분 · 물 주기 완료`;if(onRun)show('s-done')}
+$('#dHome').onclick=()=>{hs.scrollTop=0;toHome()};
+
+/* reset: button, R key, or long-press status bar 1s */
+reset.onclick=toLock;
+$('#guideBtn').onclick=e=>{guideOn=!guideOn;e.currentTarget.setAttribute('aria-pressed',guideOn);e.currentTarget.textContent=guideOn?'탭 안내 켜짐':'탭 안내 꺼짐';guide()};
+addEventListener('keydown',e=>{if(e.key==='g'||e.key==='G')$('#guideBtn').click()});
+$('#hWarn').addEventListener('click',()=>setTimeout(guide,0));addEventListener('keydown',e=>{if(e.key==='r'||e.key==='R')toLock()});
+$$('.sb').forEach(b=>{let h;b.addEventListener('pointerdown',()=>h=setTimeout(toLock,1000));['pointerup','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(h)))});
+
+toLock();
+}
+</script>
+</body>
+</html>
