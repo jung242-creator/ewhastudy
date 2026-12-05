@@ -49,6 +49,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .sb b{font:600 16px/1 -apple-system,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.2px}
 .sb svg{width:70px;height:12px}
 .pwa .sb>*{visibility:hidden}
+.nosb .screen{top:-56px}
+.nosb .sb,.nosb .hi{visibility:hidden}
 .body::-webkit-scrollbar{display:none}
 .body>*{flex:none}
 .hi{position:absolute;left:50%;bottom:8px;width:144px;height:5px;border-radius:9px;background:#000;transform:translateX(-50%);z-index:40}
@@ -389,7 +391,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const wrap=$('#wrap'),reset=$('#reset');
 /* fit stage */
 function fit(){const vv=window.visualViewport,w=vv?vv.width:innerWidth,h=vv?vv.height:innerHeight,big=w>=600;
-  wrap.classList.toggle('bezel',big);reset.style.display=big?'block':'none';$('#guideBtn').style.display=big?'block':'none';
+  wrap.classList.toggle('bezel',big);document.body.classList.toggle('nosb',!big);reset.style.display=big?'block':'none';$('#guideBtn').style.display=big?'block':'none';
   if(big){const s=Math.min((w-60)/402,(h-140)/874);wrap.style.height='874px';wrap.style.transform=`scale(${s}) translateY(-32px)`;wrap.style.borderRadius='62px'}
   else{const s=w/402;wrap.style.height=(h/s)+'px';wrap.style.transform=`scale(${s})`;wrap.style.borderRadius='0'}}
 if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.body.classList.add('pwa');
@@ -490,7 +492,7 @@ reset.onclick=toLock;
 $('#guideBtn').onclick=e=>{guideOn=!guideOn;e.currentTarget.setAttribute('aria-pressed',guideOn);e.currentTarget.textContent=guideOn?'탭 안내 켜짐':'탭 안내 꺼짐';guide()};
 addEventListener('keydown',e=>{if(e.key==='g'||e.key==='G')$('#guideBtn').click()});
 $('#hWarn').addEventListener('click',()=>setTimeout(guide,0));addEventListener('keydown',e=>{if(e.key==='r'||e.key==='R')toLock()});
-$$('.sb').forEach(b=>{let h;b.addEventListener('pointerdown',()=>h=setTimeout(toLock,1000));['pointerup','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(h)))});
+$$('.sb,.hdr,.clock').forEach(b=>{let h;b.addEventListener('pointerdown',()=>h=setTimeout(toLock,1000));['pointerup','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(h)))});
 
 toLock();
 }
